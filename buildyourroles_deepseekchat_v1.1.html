@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>来创建你的球员吧！</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+        }
+
+        .role-side {
+            width: 40%;
+            background-color: #4a90e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .role-side img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .content-side {
+            width: 60%;
+            background-color: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .quiz-box {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .quiz-box h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .question {
+            display: none;
+            margin-bottom: 24px;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        .question p {
+            font-size: 15px;
+            color: #222;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .options label {
+            display: block;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .options label:hover {
+            border-color: #4a90e2;
+        }
+
+        .options input {
+            margin-right: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        #prevBtn {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        #nextBtn {
+            background: #4a90e2;
+            color: #fff;
+        }
+
+        #confirmBtn {
+            background: #10b981;
+            color: #fff;
+            display: none;
+        }
+
+        #resetBtn {
+            background: #f59e0b;
+            color: #fff;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #result {
+            display: none;
+            width: 100%;
+            max-width: 380px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        #result h4 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: #222;
+        }
+
+        /* 🔥 优化：能力值两列布局 核心样式 */
+        .ability-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            margin: 10px 0;
+            text-align: left;
+        }
+        .ability-item {
+            padding: 4px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        /* 🔥 优化：AI点评放大排版 */
+        .result-comment {
+            margin-top: 16px;
+            padding: 14px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            text-align: left;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- 左侧：你的本地球员卡图片 -->
+    <div class="role-side">
+        <img src="球员卡.png" alt="球员角色">
+    </div>
+
+    <!-- 右侧：问卷/结果 -->
+    <div class="content-side">
+        <div class="quiz-box">
+            <h2>来创建你的角色吧！</h2>
+
+            <div class="question active" id="q1">
+                <p>1. 你重生在了2006年世界杯决赛赛场，这时你看到齐达内顶着光头，眼含怒气朝你走来，你接下来会？</p>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="A"> A. 三十六计，溜为上计。</label>
+                    <label><input type="radio" name="q1" value="B"> B. 呼叫裁判，顺势准备倒地开始我的表演。</label>
+                    <label><input type="radio" name="q1" value="C"> C. 大喊：“嚯，不逃跑反而向我走过来吗？我真是嗨得不行啊！”</label>
+                    <label><input type="radio" name="q1" value="D"> D. 一拳打出，先动手的才会胜利！</label>
+                </div>
+            </div>
+            <div class="question" id="q2"><p>2. 回家路上，路边小学生正在踢球，球滚到你脚下，小学生们正在请你踢回来，你会怎么做？</p><div class="options"><label><input type="radio" name="q2" value="A"> A. 与我无关，就当没听见。</label><label><input type="radio" name="q2" value="B"> B. 为避免用脚失误，用手捡起来丢回去。</label><label><input type="radio" name="q2" value="C"> C. 给小学生们上一课，用外脚背优雅地踢回去。</label><label><input type="radio" name="q2" value="D"> D. 我选择马赛回旋，然后一脚把球踢到别人家院里。</label></div></div>
+            <div class="question" id="q3"><p>3. 你正在KFC角落里享受疯狂星期四，这时一位美女/帅哥走过来希望加你的微信，你觉得这是什么情况？</p><div class="options"><label><input type="radio" name="q3" value="A"> A. 吃库存的吮指原味鸡吃出幻觉了。</label><label><input type="radio" name="q3" value="B"> B. 总之先拒绝，避免一切潜在问题。</label><label><input type="radio" name="q3" value="C"> C. 卖保健品来了？给她/他推荐你朋友的微信号。</label><label><input type="radio" name="q3" value="D"> D. 先加上，之后好好聊天“审问”一下。</label></div></div>
+            <div class="question" id="q4"><p>4. 比赛来到点球大战，但是你刚刚替补上场，还没完全进入状态，你会选择？</p><div class="options"><label><input type="radio" name="q4" value="A"> A. 老实等教练安排罚点球顺序。</label><label><input type="radio" name="q4" value="B"> B. 告诉教练自己还没找到球感，罚球顺序往后延。</label><label><input type="radio" name="q4" value="C"> C. 体能正好，头脑清晰，高喊Siuuu，申请优先罚球。</label><label><input type="radio" name="q4" value="D"> D. 争取先罚，罚完去把门将活也干了。</label></div></div>
+            <div class="question" id="q5"><p>5. 熬夜刷手机或打游戏后，才想起来第二天还有考试，你会？</p><div class="options"><label><input type="radio" name="q5" value="A"> A. 难顶，直接死睡，等待补考。</label><label><input type="radio" name="q5" value="B"> B. 装作没事去考场，死生有命。</label><label><input type="radio" name="q5" value="C"> C. 虽然困，但提前跑去考场复习一会，差不多就行。</label><label><input type="radio" name="q5" value="D"> D. 精神饱满，早就复习好了，直接上完事。</label></div></div>
+            <div class="question" id="q6"><p>6. 修仙世界，你正在秘境中挖掘灵草，忽然有数道飞剑朝你袭来，你会怎么做？</p><div class="options"><label><input type="radio" name="q6" value="A"> A. 灵力护体，先挡下这一击要紧。</label><label><input type="radio" name="q6" value="B"> B. 冷哼一声，随即你不再掩藏你的气息，将飞剑全数击落。</label><label><input type="radio" name="q6" value="C"> C. 拔剑轻点，剑花绽放，将飞剑朝来时方向拨转回去。</label><label><input type="radio" name="q6" value="D"> D. 身轻如燕，用灵动的步伐在剑雨中穿梭，直奔偷袭者。</label></div></div>
+            <div class="question" id="q7"><p>7. 排队打饭途中，忽然有个家伙悄悄插队走到你前面来，你会怎么做？</p><div class="options"><label><input type="radio" name="q7" value="A"> A. 朝插队者发出桀桀怪笑，流着口水手舞足蹈，直到把他吓退。</label><label><input type="radio" name="q7" value="B"> B. 拍肩，等插队者转过来，用冷峻的目光和沉默的气场压迫他。</label><label><input type="radio" name="q7" value="C"> C. 默默插队走到那人前面，反插一手！</label><label><input type="radio" name="q7" value="D"> D. 正好准备参加扇巴掌大赛，开练！</label></div></div>
+            <div class="question" id="q8"><p>8. 囚徒困境，你和另一人甲面前各有一个黑箱，箱中有两盏灯，一盏绿，一盏红，如果你们都选绿则各拿五万元；如果有一人绿一人红，则选红的人拿一百万，选绿的人不拿；如果全选红，则各自拿一百元，你会怎么做？</p><div class="options"><label><input type="radio" name="q8" value="A"> A. 偷偷选红，并装唐欺骗对方诱使其选绿。</label><label><input type="radio" name="q8" value="B"> B. 自己也不看，随机红绿摁一个。</label><label><input type="radio" name="q8" value="C"> C. 选绿并说服对方也选绿。</label><label><input type="radio" name="q8" value="D"> D. 选什么选？直接和对方一起寻找钱箱逃离这里。</label></div></div>
+
+            <div class="btn-group">
+                <button id="prevBtn" disabled>上一题</button>
+                <button id="nextBtn">下一题</button>
+                <button id="confirmBtn">生成能力值</button>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+</div>
+
+<script>
+let currentQuestion = 1;
+const totalQuestions = 8;
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+const resultDiv = document.getElementById('result');
+const quizBox = document.querySelector('.quiz-box');
+
+// 切换题目（原代码不变）
+function showQuestion(num) {
+    document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+    document.getElementById(`q${num}`).classList.add('active');
+    prevBtn.disabled = num === 1;
+    nextBtn.style.display = num === totalQuestions ? 'none' : 'block';
+    confirmBtn.style.display = num === totalQuestions ? 'block' : 'none';
+}
+
+// 上一题/下一题（原代码不变）
+prevBtn.onclick = () => {
+    currentQuestion--;
+    showQuestion(currentQuestion);
+};
+nextBtn.onclick = () => {
+    const sel = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+    if (!sel) return alert('请选择一项');
+    currentQuestion++;
+    showQuestion(currentQuestion);
+};
+
+// 计分配置（原代码不变）
+const scoreMap = { A:1, B:2, C:3, D:4 };
+const weightConfig = {
+    进攻意识:     [3,2,0,1,1,3,0,1],
+    盘带:        [1,3,0,0,1,2,0,1],
+    射门:        [2,3,0,1,1,0,0,0],
+    传球:        [2,1,0,2,1,2,0,3],
+    任意球:      [0,2,0,3,1,0,0,1],
+    防守意识:    [0,0,3,0,1,1,1,2],
+    抢断:        [0,0,3,0,1,0,2,1],
+    贴身防守:    [0,0,2,0,1,0,3,0],
+    身体:        [0,0,1,0,3,0,3,0],
+    速度:        [1,2,1,0,3,2,0,1]
+};
+
+// ========== 仅保留这一个请求后端的函数，其余API相关代码全删 ==========
+async function fetchDeepseekCommentary(result) {
+    try {
+        const response = await fetch('/api/player-comment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ abilityData: result })
+        });
+
+        if (!response.ok) throw new Error('后端接口调用失败');
+        const data = await response.json();
+        return data.commentary || null;
+    } catch (error) {
+        console.error('前端请求后端失败：', error);
+        return null;
+    }
+}
+
+// 随机浮动/生成本地点评/计算能力值（原代码不变）
+function getRandomFloat() {
+    const r = Math.random()*100;
+    if(r<4) return -3; if(r<10) return -2; if(r<30) return -1;
+    if(r<65) return 0; if(r<85) return 1; if(r<95) return 2; return 3;
+}
+function generatePlayerCommentary(result) {
+    const entries = Object.entries(result).sort((a,b) => b[1] - a[1]);
+    const top1 = entries[0][0];
+    const top2 = entries[1][0];
+    const top3 = entries[2][0];
+    let role = '全能型球员';
+    if (['射门','任意球'].includes(top1) && ['射门','任意球'].includes(top2)) {
+        role = '锋线杀手';
+    } else if (['传球','盘带'].includes(top1) && ['传球','盘带'].includes(top2)) {
+        role = '中场大师';
+    } else if (['防守意识','抢断','贴身防守'].includes(top1)) {
+        role = '铁血后卫';
+    } else if (['速度','身体'].includes(top1)) {
+        role = '边路快马';
+    }
+    const commentary = `这份能力值像是一张战术简历，最强的是${top1}，紧随其后还有${top2}和${top3}。你更像一名${role}，擅长用个人节奏影响比赛节奏，哪怕面对关键时刻也能保持稳健、带感又有戏。`;
+    return { role, commentary };
+}
+function calculateAbility(ans) {
+    let res = {};
+    for(let abil in weightConfig) {
+        let raw = 0;
+        weightConfig[abil].forEach((w,i) => raw += ans[i] * w);
+        let mid = Math.round((raw-6)/38*10+4);
+        mid = Math.max(4, Math.min(14, mid));
+        let final = Math.max(1, Math.min(17, mid + getRandomFloat()));
+        res[abil] = final;
+    }
+    return res;
+}
+
+// 生成结果（原代码不变，仅依赖改造后的fetch函数）
+confirmBtn.onclick = async () => {
+    const sel = document.querySelector(`input[name="q8"]:checked`);
+    if (!sel) return alert('请选择一项');
+    
+    let ans = [];
+    for(let i=1;i<=8;i++){
+        ans.push(scoreMap[document.querySelector(`input[name="q${i}"]:checked`).value]);
+    }
+
+    const result = calculateAbility(ans);
+    const local = generatePlayerCommentary(result);
+    let commentary = await fetchDeepseekCommentary(result);
+    const role = local.role;
+    let note = '';
+
+    if (!commentary) {
+        commentary = local.commentary;
+        note = '<small style="color:#666; display:block; margin-top:8px;">（AI 生成失败，已使用本地备选点评）</small>';
+    }
+
+    let html = '<h4>你的球员能力值</h4>';
+    html += '<div class="ability-grid">';
+    for(let k in result) {
+        html += `<div class="ability-item">${k}：${result[k]}</div>`;
+    }
+    html += '</div>';
+    html += `<div class="result-comment">球员模板：${role}<br>${commentary}${note}</div>`;
+    html += '<button id="resetBtn">重新生成</button>';
+    
+    quizBox.style.display = 'none';
+    resultDiv.innerHTML = html;
+    resultDiv.style.display = 'block';
+
+    document.getElementById('resetBtn').onclick = resetQuiz;
+};
+
+// 重新生成（原代码不变）
+function resetQuiz() {
+    currentQuestion = 1;
+    resultDiv.style.display = 'none';
+    quizBox.style.display = 'block';
+    showQuestion(1);
+    document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+}
+</script>
+</body>
+</html>
